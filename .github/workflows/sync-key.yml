@@ -1,0 +1,45 @@
+name: Sync the Blitzova OpenAI key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  sync-key:
+    if: >-
+      github.repository_id == '1493415897' &&
+      github.repository_owner_id == '283069259' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate directly with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/blitzova-key-sync/providers/github
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Add a version to the Blitzova secret
+        shell: bash
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          CLOUDSDK_AUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.auth_token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set +x
+          set -euo pipefail
+          : "${GCP_PROJECT_ID:?Missing GCP_PROJECT_ID repository variable}"
+          : "${CLOUDSDK_AUTH_ACCESS_TOKEN:?Missing federated token}"
+          if [[ ! "$OPENAI_API_KEY" =~ [^[:space:]] ]]; then
+            echo 'Set the OPENAI_API_KEY repository secret before running this workflow.' >&2
+            exit 1
+          fi
+          # Keep the key out of child process environments, arguments and files.
+          export -n OPENAI_API_KEY
+          printf '%s' "$OPENAI_API_KEY" | gcloud secrets versions add blitzova-openai \
+            --project="$GCP_PROJECT_ID" --data-file=- --quiet --verbosity=error --format=none
