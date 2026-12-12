@@ -1,0 +1,21 @@
+{
+  "name": "Blitzova",
+  "short_name": "Blitzova",
+  "lang": "en-GB",
+  "description": "Scan practice questions, look up saved answers and join Kahoot.",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#f9f7ff",
+  "background_color": "#f9f7ff",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Open camera", "url": "./#camera" },
+    { "name": "Type question", "url": "./#ask" },
+    { "name": "Saved answers", "url": "./#library" }
+  ]
+}
